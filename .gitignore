@@ -4,3 +4,6 @@ db.json
 db.json.tmp
 uploads/
 .env
+.vercel
+public/vendor/
+public/models/

@@ -1,4 +1,4 @@
-// Shared Excalidraw whiteboard, synced element-by-element over Socket.IO.
+// Shared Excalidraw whiteboard, synced element-by-element between the people in the room (Supabase Realtime).
 window.Whiteboard = (() => {
   let api = null, socket = null, mounted = false;
   const known = new Map();     // element id -> last version we have seen/sent
@@ -16,6 +16,11 @@ window.Whiteboard = (() => {
     socket.on('pointer', (p) => {
       collaborators.set(p.id, { pointer: { x: p.x, y: p.y }, button: p.button, username: p.name });
       api && api.updateScene({ collaborators: new Map(collaborators) });
+    });
+    // someone new joined: send them the whole board
+    socket.on('board-request', () => {
+      const all = api ? api.getSceneElementsIncludingDeleted() : [...pending.values()];
+      if (all.length) socket.emit('board', all);
     });
     socket.on('peer-left', (id) => {
       collaborators.delete(id);

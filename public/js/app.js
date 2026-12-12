@@ -299,24 +299,36 @@
     const err = (m) => { $('#upErr').textContent = m; $('#upErr').hidden = false; };
     if (!upFile) return err('Choose a PDF to upload.');
     if (!$('#upTitle').value.trim()) return err('Give the file a title.');
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', '/api/materials');
-    xhr.setRequestHeader('content-type', 'application/pdf');
-    xhr.setRequestHeader('x-title', encodeURIComponent($('#upTitle').value.trim()));
-    xhr.setRequestHeader('x-subject', encodeURIComponent($('#upSubject').value));
-    xhr.setRequestHeader('x-kind', encodeURIComponent($('#upKind').value));
-    xhr.setRequestHeader('x-attempt', encodeURIComponent($('#upAttempt').value.trim()));
-    $('#upProg').hidden = false; $('#upBtn').disabled = true;
-    xhr.upload.onprogress = (ev) => { if (ev.lengthComputable) $('#upProg span').style.width = (ev.loaded / ev.total * 100) + '%'; };
-    xhr.onload = () => {
-      $('#upBtn').disabled = false;
-      let j = {}; try { j = JSON.parse(xhr.responseText); } catch {}
-      if (xhr.status >= 300) { $('#upProg').hidden = true; return err(j.error || 'Upload failed.'); }
-      $('#uploadModal').hidden = true; toast('Uploaded. Thanks for sharing! 📚');
-      matStage = j.material.stage; matSubject = ''; matKind = ''; loadMaterials();
+    if (upFile.size > 30 * 1024 * 1024) return err('File is too large (max 30 MB).');
+    const meta = { title: $('#upTitle').value.trim(), subject: $('#upSubject').value, kind: $('#upKind').value, attempt: $('#upAttempt').value.trim() };
+    const post = async (url, body) => {
+      const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Upload failed.');
+      return j;
     };
-    xhr.onerror = () => { $('#upBtn').disabled = false; err('Upload failed. Check your connection.'); };
-    xhr.send(upFile);
+    const fail = (m) => { $('#upBtn').disabled = false; $('#upProg').hidden = true; err(m); };
+    $('#upErr').hidden = true; $('#upProg').hidden = false; $('#upBtn').disabled = true;
+    $('#upProg span').style.width = '0%';
+    // 1) get a signed upload URL, 2) send the PDF straight to storage, 3) list it
+    post('/api/materials/upload-url', { ...meta, size: upFile.size }).then((slot) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('PUT', slot.signedUrl);
+      xhr.setRequestHeader('content-type', 'application/pdf');
+      xhr.setRequestHeader('x-upsert', 'false');
+      xhr.upload.onprogress = (ev) => { if (ev.lengthComputable) $('#upProg span').style.width = (ev.loaded / ev.total * 100) + '%'; };
+      xhr.onerror = () => fail('Upload failed. Check your connection.');
+      xhr.onload = async () => {
+        if (xhr.status >= 300) return fail('Upload failed. Please try again.');
+        try {
+          const j = await post('/api/materials', { ...meta, id: slot.id, sig: slot.sig });
+          $('#upBtn').disabled = false;
+          $('#uploadModal').hidden = true; toast('Uploaded. Thanks for sharing! 📚');
+          matStage = j.material.stage; matSubject = ''; matKind = ''; loadMaterials();
+        } catch (e) { fail(e.message); }
+      };
+      xhr.send(upFile);
+    }).catch((e) => fail(e.message));
   };
 
   // ---------------------------------------------------------------- leaderboard

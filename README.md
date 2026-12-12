@@ -13,56 +13,58 @@ A cozy, anime-styled study platform for ICAI CA students (Foundation, Intermedia
 | **Video, chat, whiteboard, leaderboard** | WebRTC video, room chat, shared Excalidraw board, leaderboards by level, room and period |
 | **Themes** | "Golden morning" light and "night study" dark mode |
 
-Data lives in `db.json` (users, daily study time, session logs, materials) and `uploads/` (PDFs). Both are git-ignored; back them up.
+Runs on **Vercel** (pages + API as one serverless function) with **Supabase** (Postgres for accounts, study time, logs and materials; Storage for PDFs; Realtime for video signalling, chat, whiteboard and presence).
 
-## Run it
+## Deploy (Vercel + Supabase)
 
-Requires **Node.js 18+**.
+1. **Supabase.** Create a project. Apply `supabase/migrations/20261212000000_init.sql`: the Supabase GitHub integration applies it, or paste it into *SQL Editor* and run it (safe to re-run). It creates the tables, functions and a private `materials` storage bucket.
+   Keep *Realtime → Settings → Allow public access* **on** (rooms use broadcast/presence channels whose names only logged-in users get).
+2. **Vercel.** *Add New → Project*, import this GitHub repo. The framework preset is *Other*; `vercel.json` sets the build. Add environment variables:
+
+   | Name | Value |
+   |---|---|
+   | `SUPABASE_URL` | `https://<project-ref>.supabase.co` |
+   | `SUPABASE_SECRET_KEY` | Supabase *Project Settings → API Keys → Secret key* (or the legacy `service_role` key as `SUPABASE_SERVICE_ROLE_KEY`) |
+   | `SUPABASE_PUBLISHABLE_KEY` | *Publishable key* (or the legacy `anon` key as `SUPABASE_ANON_KEY`) |
+   | `GEMINI_API_KEY` | Google AI Studio key (optional: without it Focus AI gives built-in tips) |
+
+   Optional: `GEMINI_MODELS`, `POINTS_PER_HOUR` (default 10), `APP_TIMEZONE` (default `Asia/Kolkata`, used for "today" and streaks).
+3. Deploy. Every push to `main` redeploys.
+
+Moving from the old `db.json` version? Put the Supabase keys in `.env` and run `node scripts/migrate-json.js` to import users, study time, logs and PDFs.
+
+## Run locally
+
+Requires **Node.js 20+** and a Supabase project (see above).
 
 ```bash
 npm install
-cp .env.example .env    # then put your Gemini key in .env
-npm start
-# open http://localhost:3000
+cp .env.example .env    # fill in the Supabase keys and your Gemini key
+npm run dev             # http://localhost:3000
 ```
 
-To test alone, open two browser windows with different names and the same room code.
+To test alone, open two browser windows logged in as different users in the same room.
 
-### Configuration (`.env`)
-```
-GEMINI_API_KEY=...                 # required for Focus AI; without it the bot gives built-in study tips
-GEMINI_MODELS=gemini-flash-latest,gemini-3-flash-preview,gemini-3.5-flash-lite   # optional, tried in order
-POINTS_PER_HOUR=10
-PORT=3000
-```
-If a model is busy (HTTP 503/429) or retired (404), the server automatically tries the next one in the list.
-The key stays on the server: the browser only talks to `/api/bot`.
-
-## Put it online
-Browsers only allow the camera on **https** (or localhost), so deploy to a host with https, such as **Render**, **Railway** or **Fly.io**:
-1. Push this folder to GitHub (`.env` is git-ignored, so the key is not uploaded).
-2. Create a *Web Service*. Build command: `npm install`. Start command: `npm start`.
-3. Add `GEMINI_API_KEY` as an environment variable.
-4. Share `https://your-app.onrender.com/?room=your-room`.
+If a Gemini model is busy (HTTP 503/429) or retired (404), the server tries the next one in `GEMINI_MODELS`. The key stays on the server: the browser only talks to `/api/bot`.
 
 > **Networks:** the app uses free Google STUN servers, which work for most home and mobile networks. Strict college or office Wi-Fi may block peer-to-peer video; add a TURN server to `ICE` at the top of `public/js/room.js` if so.
 
 ## Files
 ```
-server.js                Express + Socket.IO: rooms, signalling, chat, whiteboard sync, timer, leaderboard, Gemini proxy
-public/index.html        Landing page (join form, features, live leaderboard)
-public/room.html         Study room UI
-public/css/style.css     Design system: tokens, light/dark themes, components
-public/js/theme.js       Light / dark theme switching
-public/js/icons.js       SVG icon set
+lib/app.js               Express app: auth, rooms, heartbeat study clock, dashboard, materials, leaderboard, Gemini proxy
+api/index.js             Vercel serverless entry (vercel.json rewrites every non-static path to it)
+server.js                Local dev server (loads .env)
+supabase/migrations/     Database schema, functions and storage bucket
+scripts/build.js         Copies browser libraries from node_modules into public/ for the CDN
+scripts/migrate-json.js  One-off import from the old db.json + uploads/
+public/                  Landing page, login, CSS, client JS (served by the CDN)
+public/js/rt.js          Room transport over Supabase Realtime (signalling, chat, whiteboard, presence)
 public/js/room.js        Video, face timer, chat, Focus AI, leaderboard, controls
-public/js/whiteboard.js  Excalidraw setup and real-time sync
-db.json, uploads/        Created automatically: accounts, study time, logs, uploaded PDFs
+public/js/whiteboard.js  Excalidraw setup and sync
 views/app.html, room.html  Logged-in pages (served only with a valid session)
 ```
 
 ## How the fair-points system works
-* The server keeps the time. The browser only reports "present" or "away", and the server measures the seconds in between, so editing the on-screen clock does nothing.
+* The server keeps the time. The room page sends a heartbeat every 15 s (and whenever your face appears or leaves) saying "present" or "away"; the server measures the seconds between heartbeats and credits at most 45 s per gap, so editing the on-screen clock or closing the tab earns nothing.
 * Video frames are **never uploaded**. Face detection runs on your own device.
-* Users are identified by name, so the same name keeps its points across visits. Add a login system if you need to stop people using someone else's name.
 * Mesh video works well for up to about 6–8 people per room. Bigger groups need an SFU such as LiveKit or mediasoup.

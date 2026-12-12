@@ -58,8 +58,7 @@
   start();
   async function start() {
     camStream = await getMedia();
-    socket = io();
-    socket.on('connect_error', (e) => { if (e.message === 'unauthorized') location.href = '/login?next=' + encodeURIComponent(location.pathname); });
+    socket = FLRealtime.connect();
     socket.emit('join', { room: roomId }, (res) => {
       if (res.error) { location.href = '/app#rooms'; return; }
       me = res.self; user = res.user; pointsPerHour = res.pointsPerHour; todaySeconds = res.todaySeconds;
@@ -171,7 +170,10 @@
   // ------------------------------------------------------------ socket events
   function wireSocket() {
     socket.on('signal', onSignal);
-    socket.on('peer-joined', (p) => { peers[p.id] = { info: p }; addTile(p.id, p.name, null, false); updateTile(p); renderPeople(); toast(`${p.name} joined`); });
+    socket.on('peer-joined', (p) => {
+      peers[p.id] = { ...peers[p.id], info: p }; addTile(p.id, p.name, null, false); updateTile(p); renderPeople();
+      if (p.shouldCall) callPeer(p.id); else if (me) toast(`${p.name} joined`);
+    });
     socket.on('peer-updated', (p) => {
       if (me && p.id === me.id) { studying = p.studying; updateTile(p); paintTimer(); return; }
       if (peers[p.id]) peers[p.id].info = p; updateTile(p);
@@ -182,7 +184,7 @@
     socket.on('system', (t) => addSys(t));
     socket.on('topic', ({ topic, by }) => { $('#topic').value = topic; addSys(topic ? `${by} set the topic to “${topic}”` : `${by} cleared the topic`); });
     socket.on('disconnect', () => toast('Connection lost. Reconnecting…'));
-    socket.io.on('reconnect', () => location.reload());
+    socket.on('reconnect', () => location.reload());
   }
 
   // ------------------------------------------------------------ sessions + face-verified timer
