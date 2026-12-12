@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>My desk · FocusLock</title>
+<link rel="icon" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="app">
+<script src="/js/icons.js"></script>
+<div class="bg-glow"></div>
+
+<aside class="side">
+  <a class="brand" href="/"><span class="brand-mark"><svg class="i"><use href="#i-lock"/></svg></span><span>Focus<b>Lock</b></span></a>
+  <nav class="side-nav">
+    <a href="#rooms" data-view="rooms"><svg class="i"><use href="#i-home"/></svg>Study rooms</a>
+    <a href="#dashboard" data-view="dashboard"><svg class="i"><use href="#i-chart"/></svg>My dashboard</a>
+    <a href="#materials" data-view="materials"><svg class="i"><use href="#i-layers"/></svg>Materials</a>
+    <a href="#leaderboard" data-view="leaderboard"><svg class="i"><use href="#i-trophy"/></svg>Leaderboard</a>
+  </nav>
+  <div class="side-foot">
+    <div class="side-art"><b id="sideStreak">🔥 0 day streak</b><span id="sideToday">0m studied today</span></div>
+    <div class="me-card">
+      <span class="avatar" id="meAvatar">?</span>
+      <div class="who"><b id="meName">…</b><small id="meStage"></small></div>
+      <button class="btn-icon theme-toggle" data-theme-toggle aria-label="Toggle theme" title="Morning / night mode" style="width:34px;height:34px"><svg class="i i-sun"><use href="#i-sun"/></svg><svg class="i i-moon"><use href="#i-moon"/></svg></button>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost btn-sm" style="flex:1" id="btnProfile"><svg class="i"><use href="#i-user"/></svg>Profile</button>
+      <button class="btn btn-ghost btn-sm" id="btnLogout" title="Log out"><svg class="i"><use href="#i-logout"/></svg></button>
+    </div>
+  </div>
+</aside>
+
+<div class="mobile-bar">
+  <a class="brand" href="/" style="font-size:18px"><span class="brand-mark" style="width:32px;height:32px"><svg class="i"><use href="#i-lock"/></svg></span><span>Focus<b>Lock</b></span></a>
+  <div style="display:flex;gap:8px">
+    <button class="btn-icon theme-toggle" data-theme-toggle aria-label="Toggle theme"><svg class="i i-sun"><use href="#i-sun"/></svg><svg class="i i-moon"><use href="#i-moon"/></svg></button>
+    <button class="btn-icon" id="btnProfileM" aria-label="Profile"><svg class="i"><use href="#i-user"/></svg></button>
+  </div>
+</div>
+
+<main class="main">
+  <!-- ============ ROOMS ============ -->
+  <section class="view" id="v-rooms">
+    <div class="rooms-hero">
+      <div>
+        <h2 id="greet">Good evening ☕</h2>
+        <p id="greetSub">Pick a subject. Study rooms count your time; doubt rooms are for breaks and questions.</p>
+      </div>
+      <div class="stat"><b id="liveNow">0</b><span>students in rooms now</span></div>
+    </div>
+    <div class="page-head" style="margin-bottom:8px">
+      <div class="stage-switch">
+        <div class="seg" id="roomStage">
+          <button data-stage="foundation">Foundation</button>
+          <button data-stage="inter">Intermediate</button>
+          <button data-stage="final">Final</button>
+        </div>
+      </div>
+      <div class="seg" id="roomGroup">
+        <button data-group="both">All papers</button>
+        <button data-group="g1">Group I</button>
+        <button data-group="g2">Group II</button>
+      </div>
+    </div>
+    <div id="subjectList"></div>
+  </section>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section class="view" id="v-dashboard">
+    <div class="page-head">
+      <div><h1>My dashboard</h1><p id="dashSub">Your study story so far.</p></div>
+      <div class="actions"><a class="btn btn-primary btn-sm" href="#rooms"><svg class="i"><use href="#i-play"/></svg>Start a session</a></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="grid-2">
+      <div class="card chart-card">
+        <div class="head"><div><h3>Daily study time</h3><p>Verified hours, last 30 days</p></div><button class="table-toggle" data-table="dailyTable">Table</button></div>
+        <div class="chart" id="chDaily"></div>
+        <div class="table-scroll" id="dailyTable" hidden></div>
+      </div>
+      <div class="card chart-card">
+        <div class="head"><div><h3>Hours by subject</h3><p>All-time verified time</p></div></div>
+        <div id="chSubjects"></div>
+      </div>
+    </div>
+    <div class="grid-2b">
+      <div class="card chart-card">
+        <div class="head"><div><h3>Study calendar</h3><p>Last 12 weeks</p></div></div>
+        <div id="chHeat"></div>
+        <div class="heat-legend">Less <i style="background:var(--chart-track)"></i><i style="background:color-mix(in srgb,var(--chart-1) 28%,var(--chart-track))"></i><i style="background:color-mix(in srgb,var(--chart-1) 52%,var(--chart-track))"></i><i style="background:color-mix(in srgb,var(--chart-1) 76%,var(--chart-track))"></i><i style="background:var(--chart-1)"></i> More</div>
+      </div>
+      <div class="card chart-card">
+        <div class="head"><div><h3>Session rating</h3><p>How each logged session went (1–5), last 20</p></div></div>
+        <div class="chart" id="chRating"></div>
+      </div>
+    </div>
+
+    <div class="page-head" style="margin:30px 0 14px">
+      <div><h1 style="font-size:24px">Session log</h1><p>Everything you noted when ending a session.</p></div>
+      <div class="log-filters" style="margin:0"><select class="select" id="logSubject"><option value="">All subjects</option></select></div>
+    </div>
+    <div class="logs" id="logs"></div>
+  </section>
+
+  <!-- ============ MATERIALS ============ -->
+  <section class="view" id="v-materials">
+    <div class="page-head">
+      <div><h1>Materials</h1><p>Study material, RTPs, MTPs and past papers shared by CA students.</p></div>
+      <div class="actions"><button class="btn btn-primary btn-sm" id="btnUpload"><svg class="i"><use href="#i-upload"/></svg>Upload a PDF</button></div>
+    </div>
+    <div class="mat-toolbar">
+      <label class="search"><svg class="i"><use href="#i-search"/></svg><input class="input" id="matQ" placeholder="Search by title, e.g. RTP May" /></label>
+      <select class="select" id="matStage"></select>
+      <select class="select" id="matSubject"></select>
+    </div>
+    <div class="chips" id="matKinds"></div>
+    <div class="mats" id="mats"></div>
+    <div class="page-head" style="margin:36px 0 14px"><div><h1 style="font-size:22px">Official ICAI sources</h1><p>Always cross-check with the latest material from the Board of Studies.</p></div></div>
+    <div class="official" id="official"></div>
+  </section>
+
+  <!-- ============ LEADERBOARD ============ -->
+  <section class="view" id="v-leaderboard">
+    <div class="page-head">
+      <div><h1>Leaderboard</h1><p id="lbSub">10 points for every verified hour of study.</p></div>
+      <div class="actions">
+        <div class="seg" id="lbScope"><button data-scope="mine" class="active">My level</button><button data-scope="">All levels</button></div>
+        <div class="seg" id="lbRange"><button data-range="today" class="active">Today</button><button data-range="week">Week</button><button data-range="all">All-time</button></div>
+      </div>
+    </div>
+    <div class="card lb-card"><ol class="lb-table" id="lbTable"></ol></div>
+  </section>
+</main>
+
+<nav class="mobile-tabs">
+  <a href="#rooms" data-view="rooms"><svg class="i"><use href="#i-home"/></svg>Rooms</a>
+  <a href="#dashboard" data-view="dashboard"><svg class="i"><use href="#i-chart"/></svg>Dashboard</a>
+  <a href="#materials" data-view="materials"><svg class="i"><use href="#i-layers"/></svg>Materials</a>
+  <a href="#leaderboard" data-view="leaderboard"><svg class="i"><use href="#i-trophy"/></svg>Ranks</a>
+</nav>
+
+<!-- upload -->
+<div class="modal" id="uploadModal" hidden>
+  <form class="card wide" id="uploadForm">
+    <h2>Upload a PDF</h2>
+    <p class="lead">Share notes, RTPs, MTPs or past papers with every CA student here.</p>
+    <div class="form-error" id="upErr" hidden></div>
+    <label class="dropzone" id="drop"><svg class="i"><use href="#i-upload"/></svg><div id="dropText">Drop a PDF here or click to choose</div><small>PDF only · up to 30 MB</small><input type="file" accept="application/pdf" id="upFile" hidden /></label>
+    <label class="field"><span>Title</span><input class="input" id="upTitle" maxlength="140" placeholder="e.g. Taxation RTP May 2026" /></label>
+    <div class="row2">
+      <label class="field"><span>Subject</span><select class="select" id="upSubject"></select></label>
+      <label class="field"><span>Type</span><select class="select" id="upKind"></select></label>
+    </div>
+    <label class="field"><span>Attempt / series <small class="hint">(optional)</small></span><input class="input" id="upAttempt" maxlength="40" placeholder="e.g. May 2026 · Series 1" /></label>
+    <div class="progress" id="upProg" hidden><span></span></div>
+    <div class="acts"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="upBtn"><svg class="i"><use href="#i-upload"/></svg>Upload</button></div>
+  </form>
+</div>
+
+<!-- reader -->
+<div class="reader" id="reader" hidden>
+  <div class="bar"><b id="readerTitle"></b><a class="btn btn-soft btn-sm" id="readerDl"><svg class="i"><use href="#i-download"/></svg>Download</a><button class="btn-icon" id="readerClose" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <iframe id="readerFrame" title="Document"></iframe>
+</div>
+
+<!-- profile -->
+<div class="modal" id="profileModal" hidden>
+  <form class="card wide" id="profileForm">
+    <h2>Your profile</h2>
+    <p class="lead" id="profSrn"></p>
+    <div class="form-error" id="profErr" hidden></div>
+    <label class="field"><span>Full name</span><input class="input" name="name" maxlength="40" /></label>
+    <div class="row2">
+      <label class="field"><span>CA stage</span><select class="select" name="stage"><option value="foundation">Foundation</option><option value="inter">Intermediate</option><option value="final">Final</option></select></label>
+      <label class="field" id="profGroupF"><span>Group</span><select class="select" name="group"><option value="g1">Group I</option><option value="g2">Group II</option><option value="both">Both groups</option></select></label>
+    </div>
+    <details style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:800;color:var(--text-2)">Change password</summary>
+      <div class="row2" style="margin-top:12px">
+        <label class="field"><span>Current</span><input class="input" type="password" name="current" autocomplete="current-password" /></label>
+        <label class="field"><span>New (8+ chars)</span><input class="input" type="password" name="next" autocomplete="new-password" /></label>
+      </div>
+    </details>
+    <div class="acts"><button type="button" class="btn btn-ghost" data-close>Close</button><button class="btn btn-primary">Save</button></div>
+  </form>
+</div>
+
+<!-- edit log -->
+<div class="modal" id="logModal" hidden>
+  <form class="card wide" id="logForm">
+    <h2>Edit session note</h2>
+    <p class="lead" id="logWhen"></p>
+    <label class="field"><span>Chapter / topic</span><input class="input" name="chapter" maxlength="120" /></label>
+    <label class="field"><span>What did you cover?</span><textarea class="input" name="progress" maxlength="1500"></textarea></label>
+    <div class="row2">
+      <div class="field"><span>How did it go?</span><div class="rate" data-name="rating"></div></div>
+      <label class="field"><span>Questions solved</span><input class="input" type="number" min="0" max="1000" name="questions" /></label>
+    </div>
+    <label class="check"><input type="checkbox" name="completed" />Chapter completed</label>
+    <div class="acts"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary">Save</button></div>
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/js/catalog.js"></script>
+<script src="/js/charts.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

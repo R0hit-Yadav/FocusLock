@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FocusLock · Study rooms for CA students</title>
+<meta name="description" content="Subject-wise study and doubt rooms for CA Foundation, Intermediate and Final students, with a camera-verified timer, session logs, a Gemini AI tutor and a study-material library." />
+<link rel="icon" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="landing">
+<script src="/js/icons.js"></script>
+<div class="bg-glow"></div>
+
+<header class="nav" id="nav">
+  <div class="container">
+    <a class="brand" href="/"><span class="brand-mark"><svg class="i"><use href="#i-lock"/></svg></span><span>Focus<b>Lock</b></span></a>
+    <nav class="nav-links">
+      <a href="#levels">CA levels</a>
+      <a href="#features">Features</a>
+      <a href="#leaderboard">Leaderboard</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="btn-icon theme-toggle" data-theme-toggle aria-label="Toggle theme" title="Morning / night mode">
+        <svg class="i i-sun"><use href="#i-sun"/></svg><svg class="i i-moon"><use href="#i-moon"/></svg>
+      </button>
+      <span id="navAuth">
+        <a class="btn btn-ghost btn-sm" href="/login">Log in</a>
+        <a class="btn btn-primary btn-sm" href="/login?mode=signup">Sign up free</a>
+      </span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div>
+      <span class="pill"><i class="live-dot"></i><span id="liveCount">Made for ICAI students</span></span>
+      <h1>Your cozy corner to<br /><span class="hl">clear CA</span> together.</h1>
+      <p class="lead">Subject-wise study rooms for CA Foundation, Intermediate and Final. Study on camera with friends, log what you covered, solve doubts with an AI tutor, and watch your progress grow.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="/login?mode=signup" id="ctaMain">Create your account <svg class="i"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost" href="#levels">See subjects</a>
+      </div>
+      <div class="hero-stats">
+        <div><b id="statHours">0</b><span>hours studied</span></div>
+        <div><b id="statPeople">0</b><span>CA students</span></div>
+        <div><b>16</b><span>subject rooms</span></div>
+      </div>
+    </div>
+    <div style="position:relative">
+      <div class="art-frame float" data-art></div>
+      <div class="art-badge" style="left:-18px;top:44px"><span class="ico ico-bubble sage" style="margin:0"><svg class="i"><use href="#i-lock"/></svg></span><div>Locked in<small>timer running · <b>01:24:10</b></small></div></div>
+      <div class="art-badge" style="right:-14px;bottom:56px"><span class="ico ico-bubble honey" style="margin:0"><svg class="i"><use href="#i-flame"/></svg></span><div><b>12</b> day streak<small>Inter · Taxation</small></div></div>
+    </div>
+  </section>
+
+  <section class="section" id="levels">
+    <div class="section-head reveal">
+      <span class="eyebrow"><svg class="i"><use href="#i-book"/></svg>ICAI new scheme</span>
+      <h2>A room for every paper</h2>
+      <p>Each subject has a <b>Study room</b> for silent, camera-verified focus and a <b>Doubt room</b> for breaks and doubt solving.</p>
+    </div>
+    <div class="stage-cards" id="stageCards"></div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="section-head reveal">
+      <span class="eyebrow"><svg class="i"><use href="#i-sparkles"/></svg>Everything in one place</span>
+      <h2>Built around how CA students study</h2>
+    </div>
+    <div class="features">
+      <article class="card feature reveal"><div class="ico-bubble"><svg class="i"><use href="#i-lock"/></svg></div><h3>Camera-verified sessions</h3><p>Start a session and the timer only runs while your face is in frame. Every point on the leaderboard is earned.</p></article>
+      <article class="card feature reveal"><div class="ico-bubble sage"><svg class="i"><use href="#i-edit"/></svg></div><h3>Session progress log</h3><p>When you end a session, note the chapter, what you finished, questions solved and how it went. It all builds your study diary.</p></article>
+      <article class="card feature reveal"><div class="ico-bubble sky"><svg class="i"><use href="#i-chart"/></svg></div><h3>Personal dashboard</h3><p>Daily hours, streaks, subject-wise split, focus ratings and a study calendar, all in one place.</p></article>
+      <article class="card feature reveal"><div class="ico-bubble pink"><svg class="i"><use href="#i-sparkles"/></svg></div><h3>Focus AI tutor</h3><p>Powered by Google Gemini and tuned for the ICAI syllabus. It cites sections and standards and works through numericals step by step.</p></article>
+      <article class="card feature reveal"><div class="ico-bubble honey"><svg class="i"><use href="#i-layers"/></svg></div><h3>Materials library</h3><p>Study material, RTPs, MTPs and past papers shared by students, readable in the browser or downloadable.</p></article>
+      <article class="card feature reveal"><div class="ico-bubble"><svg class="i"><use href="#i-video"/></svg></div><h3>Video, chat & whiteboard</h3><p>Study with friends on video, chat quietly, and work through journal entries or tax computations on a shared board.</p></article>
+    </div>
+  </section>
+
+  <section class="section" id="leaderboard" style="padding-top:24px">
+    <div class="section-head reveal">
+      <span class="eyebrow"><svg class="i"><use href="#i-trophy"/></svg>Leaderboard</span>
+      <h2>Who's locked in</h2>
+    </div>
+    <div class="card lb-card reveal">
+      <div class="lb-card-head">
+        <div class="seg" id="lbStage">
+          <button data-stage="" class="active">All levels</button>
+          <button data-stage="foundation">Foundation</button>
+          <button data-stage="inter">Inter</button>
+          <button data-stage="final">Final</button>
+        </div>
+        <div class="seg" id="lbRange">
+          <button data-range="today" class="active">Today</button>
+          <button data-range="week">This week</button>
+          <button data-range="all">All-time</button>
+        </div>
+      </div>
+      <ol class="lb-table" id="lbPreview"><li class="empty">Loading…</li></ol>
+    </div>
+  </section>
+
+  <section class="cta reveal">
+    <h2>Grab your chai. Your desk is ready.</h2>
+    <p>Sign up with your ICAI registration number and join your first study room in under a minute.</p>
+    <a class="btn btn-primary" href="/login?mode=signup">Start studying <svg class="i"><use href="#i-arrow"/></svg></a>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <a class="brand" href="/" style="font-size:17px"><span class="brand-mark" style="width:28px;height:28px;border-radius:9px"><svg class="i" style="width:15px;height:15px"><use href="#i-lock"/></svg></span><span>Focus<b>Lock</b></span></a>
+    <span>An independent study platform for CA students. Not affiliated with ICAI. © <span id="year"></span></span>
+  </div>
+</footer>
+
+<script src="/js/catalog.js"></script>
+<script src="/js/art.js"></script>
+<script>
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const hue = (s) => [...s.toLowerCase()].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+  $('#year').textContent = new Date().getFullYear();
+
+  // logged in? swap the nav buttons
+  fetch('/api/me').then((r) => r.ok ? r.json() : null).then((j) => {
+    if (!j) return;
+    $('#navAuth').innerHTML = `<a class="btn btn-primary btn-sm" href="/app">Open my desk <svg class="i"><use href="#i-arrow"/></svg></a>`;
+    $('#ctaMain').href = '/app'; $('#ctaMain').firstChild.textContent = `Continue as ${j.user.name.split(' ')[0]} `;
+  });
+
+  // levels
+  const colors = { foundation: '--sage-soft', inter: '--honey-soft', final: '--pink-soft' };
+  $('#stageCards').innerHTML = CATALOG.STAGES.map((st) => {
+    const subs = CATALOG.SUBJECTS.filter((s) => s.stage === st.id);
+    const groups = st.groups.length ? ['g1', 'g2'] : [null];
+    return `<article class="card stage-card reveal" style="--c:var(${colors[st.id]})">
+      <h3>CA ${st.name}</h3><div class="sub">${subs.length} papers · ${subs.length * 2} rooms</div>
+      ${groups.map((g) => `${g ? `<div class="grp">${CATALOG.GROUPS[g]}</div>` : ''}<ul>${subs.filter((s) => s.group === g).map((s) => `<li><b>P${s.paper}</b>${esc(s.name)}</li>`).join('')}</ul>`).join('')}
+    </article>`;
+  }).join('');
+
+  addEventListener('scroll', () => $('#nav').classList.toggle('scrolled', scrollY > 8), { passive: true });
+  const obs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); obs.unobserve(e.target); } }), { threshold: .1 });
+  document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 3) * 80 + 'ms'; obs.observe(el); });
+
+  // stats + leaderboard (public endpoints, no registration numbers are exposed)
+  const fmt = (sec) => { const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`; };
+  let range = 'today', stage = '';
+  async function loadLB() {
+    const j = await (await fetch(`/api/leaderboard?range=${range}&stage=${stage}`)).json();
+    const rows = j.rows.slice(0, 10);
+    $('#lbPreview').innerHTML = rows.map((r, i) => `
+      <li class="${r.key === j.me ? 'me' : ''}">
+        <span class="rank ${i < 3 ? 'r' + (i + 1) : ''}">${i + 1}</span>
+        <span class="nm"><span class="avatar" style="background:hsl(${hue(r.name)} 45% 58%)">${esc(r.name.trim()[0] || '?').toUpperCase()}</span><span>${esc(r.name)}</span>${r.studying ? '<i class="dot on" title="Studying now"></i>' : ''}</span>
+        <span class="stg"><span class="tag">${esc(CATALOG.stage(r.stage)?.name || '')}</span></span>
+        <span class="tm">${fmt(r.seconds)}</span>
+        <span class="pt">${r.points}<small>pts</small></span>
+      </li>`).join('') || `<li class="empty">No study time yet ${range === 'today' ? 'today' : range === 'week' ? 'this week' : ''}. Be the first! 🌱</li>`;
+  }
+  async function loadStats() {
+    const s = await (await fetch('/api/stats/public')).json();
+    $('#statHours').textContent = s.hours; $('#statPeople').textContent = s.users;
+    $('#liveCount').textContent = s.studying ? `${s.studying} ${s.studying === 1 ? 'student is' : 'students are'} studying right now` : 'Made for ICAI students';
+  }
+  for (const [id, set] of [['#lbRange', (b) => range = b.dataset.range], ['#lbStage', (b) => stage = b.dataset.stage]]) {
+    document.querySelectorAll(id + ' button').forEach((b) => b.onclick = () => {
+      document.querySelectorAll(id + ' button').forEach((x) => x.classList.toggle('active', x === b)); set(b); loadLB();
+    });
+  }
+  loadLB(); loadStats(); setInterval(() => { loadLB(); loadStats(); }, 15000);
+</script>
+</body>
+</html>

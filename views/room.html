@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Room · FocusLock</title>
+<link rel="icon" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="room">
+<script src="/js/icons.js"></script>
+
+  <header class="topbar">
+    <a class="brand" href="/app#rooms" title="Back to all rooms"><span class="brand-mark"><svg class="i"><use href="#i-lock"/></svg></span></a>
+    <div class="room-title">
+      <b id="roomTitle">Loading…</b>
+      <small id="roomSub"></small>
+    </div>
+    <button class="btn-icon" id="copyInvite" title="Copy room link" style="width:34px;height:34px"><svg class="i" style="width:16px;height:16px"><use href="#i-link"/></svg></button>
+    <span class="divider-v"></span>
+    <label class="topic" title="What the room is working on">
+      <svg class="i"><use href="#i-book"/></svg>
+      <input class="input" id="topic" placeholder="Chapter / topic, press Enter" maxlength="120" />
+    </label>
+    <span class="spacer"></span>
+    <div class="people" id="people"></div>
+    <span class="divider-v d2"></span>
+
+    <div class="timer idle" id="timer" hidden title="Camera-verified time in this session. Runs only while your face is on camera.">
+      <span class="state-ico"><svg class="i"><use href="#i-clock"/></svg></span>
+      <div class="meta">
+        <span class="status" id="statusText">Not in a session</span>
+        <span class="clock" id="clock">00:00:00</span>
+      </div>
+      <div class="pts"><b id="myPoints">0.0</b><span>pts today</span></div>
+      <button class="btn btn-good btn-sm" id="btnSession"><svg class="i"><use href="#i-play"/></svg><span>Start session</span></button>
+    </div>
+    <div class="doubt-pill" id="doubtPill" hidden><svg class="i"><use href="#i-coffee"/></svg><div>Doubt room<small>Break time · no timer</small></div></div>
+
+    <button class="btn-icon theme-toggle" data-theme-toggle aria-label="Toggle theme" title="Morning / night mode">
+      <svg class="i i-sun"><use href="#i-sun"/></svg><svg class="i i-moon"><use href="#i-moon"/></svg>
+    </button>
+  </header>
+
+  <div class="layout">
+    <section class="stage view-video" id="stage">
+      <div class="videos" id="videos"></div>
+      <div class="wb" id="wbWrap">
+        <div id="whiteboard"></div>
+        <div class="wb-loading" id="wbLoading"><div class="spinner"></div>Loading whiteboard…</div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <nav class="tabs">
+        <button data-tab="chat" class="active"><svg class="i"><use href="#i-chat"/></svg>Chat<i class="badge" id="chatBadge" hidden></i></button>
+        <button data-tab="bot"><svg class="i"><use href="#i-sparkles"/></svg>Focus AI</button>
+        <button data-tab="board"><svg class="i"><use href="#i-trophy"/></svg>Ranks</button>
+      </nav>
+
+      <div class="panel active" id="tab-chat">
+        <div class="msgs" id="msgs">
+          <div class="empty-chat" id="chatEmpty"><svg class="i"><use href="#i-chat"/></svg><div id="chatHint">Messages are visible to everyone in this room.</div></div>
+        </div>
+        <form class="composer" id="chatForm">
+          <textarea id="chatInput" rows="1" placeholder="Message the room…" maxlength="2000"></textarea>
+          <button class="send" aria-label="Send"><svg class="i"><use href="#i-send"/></svg></button>
+        </form>
+      </div>
+
+      <div class="panel" id="tab-bot">
+        <div class="msgs" id="botMsgs">
+          <div class="ai-hero" id="aiHero">
+            <div class="mark"><svg class="i"><use href="#i-sparkles"/></svg></div>
+            <h3>Focus AI</h3>
+            <p id="aiIntro">Your CA tutor, powered by Google Gemini.</p>
+            <span class="ai-status" id="aiStatus"><i></i>Checking…</span>
+            <div class="suggest" id="suggest"></div>
+          </div>
+        </div>
+        <form class="composer" id="botForm">
+          <textarea id="botInput" rows="1" placeholder="Ask a doubt…"></textarea>
+          <button class="send" id="botSend" aria-label="Ask"><svg class="i"><use href="#i-send"/></svg></button>
+        </form>
+      </div>
+
+      <div class="panel" id="tab-board">
+        <div class="lb-head">
+          <div class="seg" id="lbScope">
+            <button data-scope="room" class="active">This room</button>
+            <button data-scope="stage">My level</button>
+          </div>
+          <div class="seg" id="lbRange">
+            <button data-range="today" class="active">Today</button>
+            <button data-range="week">Week</button>
+            <button data-range="all">All-time</button>
+          </div>
+          <p class="lb-rule"><svg class="i"><use href="#i-shield"/></svg><span id="lbRule"></span></p>
+        </div>
+        <ol class="lb" id="lb"></ol>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="controls">
+    <div class="left"><span class="clock-now" id="nowClock"></span><span class="divider-v"></span><span id="footRoom"></span></div>
+    <div class="center">
+      <button id="btnMic" class="ctl" data-tip="Mute (M)" aria-label="Toggle microphone"><svg class="i on-ico"><use href="#i-mic"/></svg><svg class="i off-ico"><use href="#i-mic-off"/></svg></button>
+      <button id="btnCam" class="ctl" data-tip="Camera (V)" aria-label="Toggle camera"><svg class="i on-ico"><use href="#i-video"/></svg><svg class="i off-ico"><use href="#i-video-off"/></svg></button>
+      <button id="btnScreen" class="ctl" data-tip="Share screen" aria-label="Share screen"><svg class="i"><use href="#i-screen"/></svg></button>
+      <div class="seg" id="viewSeg">
+        <button data-view="video" class="active" title="Video only"><svg class="i"><use href="#i-grid"/></svg><span>Video</span></button>
+        <button data-view="split" title="Video + whiteboard"><svg class="i"><use href="#i-split"/></svg><span>Split</span></button>
+        <button data-view="wb" title="Whiteboard only"><svg class="i"><use href="#i-pen"/></svg><span>Board</span></button>
+      </div>
+      <button id="btnLeave" class="ctl leave" aria-label="Leave room"><svg class="i"><use href="#i-door"/></svg><span>Leave</span></button>
+    </div>
+    <div class="right">
+      <a class="ctl" id="btnSwitch" data-tip="" aria-label="Switch room"><svg class="i"><use href="#i-coffee"/></svg></a>
+      <button id="btnSidebar" class="ctl active" data-tip="Toggle panel" aria-label="Toggle side panel"><svg class="i"><use href="#i-sidebar"/></svg></button>
+    </div>
+  </footer>
+
+  <!-- end-of-session progress log -->
+  <div class="modal" id="logModal" hidden>
+    <form class="card wide" id="logForm">
+      <h2>Nice work! How did it go? 🌸</h2>
+      <p class="lead">Log your progress so your dashboard tells your story.</p>
+      <div class="session-summary">
+        <div><small>Verified study</small><b id="sumVerified">0m</b></div>
+        <div><small>Session length</small><b id="sumLength">0m</b></div>
+        <div><small>Points</small><b id="sumPoints">0</b></div>
+      </div>
+      <label class="field"><span>Chapter / topic</span><input class="input" name="chapter" maxlength="120" placeholder="e.g. Ch 4 · Salaries" /></label>
+      <label class="field"><span>What did you cover?</span><textarea class="input" name="progress" maxlength="1500" placeholder="e.g. Finished perquisites, solved 12 ICAI illustrations, revise leave encashment tomorrow"></textarea></label>
+      <div class="row2">
+        <div class="field"><span>How did it go?</span><div class="rate" id="rateRating"></div></div>
+        <div class="field"><span>Focus level</span><div class="rate" id="rateFocus"></div></div>
+      </div>
+      <div class="row2">
+        <label class="field"><span>Questions solved</span><input class="input" type="number" min="0" max="1000" name="questions" value="0" /></label>
+        <label class="check" style="align-self:end;margin-bottom:28px"><input type="checkbox" name="completed" />Chapter completed</label>
+      </div>
+      <div class="acts">
+        <button type="button" class="btn btn-ghost" id="btnResume"><svg class="i"><use href="#i-play"/></svg>Resume session</button>
+        <button class="btn btn-primary"><svg class="i"><use href="#i-check"/></svg>Save log</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/catalog.js"></script>
+  <script src="/vendor/faceapi/face-api.js"></script>
+  <script src="/vendor/react/react.production.min.js"></script>
+  <script src="/vendor/react-dom/react-dom.production.min.js"></script>
+  <script>window.EXCALIDRAW_ASSET_PATH = '/vendor/excalidraw/';</script>
+  <script src="/vendor/excalidraw/excalidraw.production.min.js"></script>
+  <script src="/js/whiteboard.js"></script>
+  <script src="/js/room.js"></script>
+</body>
+</html>
